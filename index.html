@@ -1,0 +1,1756 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Karmadi Co-op - Pesticides & Fertilizers Billing System</title>
+
+        <!-- Bootstrap 5 -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+        <!-- Google Fonts -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <!-- Excel Export -->
+        <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+        <!-- jsPDF -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+        <!-- Signature Pad -->
+        <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+        <!-- QR Code Generator -->
+        <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+        <style>
+            :root {
+                --primary-color: #2c6e49;
+                --secondary-color: #f4a261;
+                --accent-color: #e9c46a;
+                --dark-color: #1f5437;
+                --light-color: #eef6e8;
+                --bg-color: #fefcf5;
+                --text-color: #2d3e2b;
+                --card-bg: #ffffff;
+                --sidebar-bg: #ffffff;
+                --border-color: #e2e8f0;
+            }
+
+            .dark-mode {
+                --primary-color: #3b8c5a;
+                --secondary-color: #f4a261;
+                --accent-color: #e9c46a;
+                --dark-color: #1f5437;
+                --bg-color: #1a2f1f;
+                --text-color: #f0f5ea;
+                --card-bg: #2d3e2b;
+                --sidebar-bg: #1e3a2f;
+                --border-color: #3d5a3c;
+                --light-color: #2b5a3b;
+            }
+
+            * {
+                font-family: "Poppins", sans-serif;
+            }
+
+            body {
+                background: var(--bg-color);
+                color: var(--text-color);
+                min-height: 100vh;
+                transition: all 0.3s ease;
+            }
+
+            .navbar-brand {
+                font-family: "Montserrat", sans-serif;
+                font-weight: 700;
+                font-size: 1.2rem;
+                color: var(--secondary-color) !important;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .coop-logo {
+                background: linear-gradient(45deg, var(--primary-color), var(--dark-color));
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--secondary-color);
+                font-size: 1.4rem;
+                border: 2px solid var(--secondary-color);
+            }
+
+            .sidebar .nav-link {
+                color: var(--primary-color);
+                padding: 12px 20px;
+                margin: 5px 10px;
+                border-radius: 10px;
+                transition: all 0.3s;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 500;
+            }
+
+            .sidebar .nav-link:hover,
+            .sidebar .nav-link.active {
+                background: linear-gradient(45deg, var(--primary-color), var(--dark-color));
+                color: white;
+                transform: translateX(5px);
+            }
+
+            .card-header {
+                background: linear-gradient(45deg, var(--primary-color), var(--dark-color));
+                color: white;
+                border-radius: 15px 15px 0 0 !important;
+                font-weight: 600;
+            }
+
+            /* Enhanced Stats Cards */
+            .stats-card {
+                text-align: center;
+                padding: 25px 15px;
+                border-radius: 16px;
+                color: white;
+                margin-bottom: 20px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .stats-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            }
+
+            .stats-card::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateX(-100%);
+                transition: transform 0.4s ease;
+            }
+
+            .stats-card:hover::after {
+                transform: translateX(0);
+            }
+
+            .stats-card i {
+                font-size: 2.8rem;
+                margin-bottom: 15px;
+                opacity: 0.9;
+                transition: transform 0.3s;
+            }
+
+            .stats-card:hover i {
+                transform: scale(1.1);
+            }
+
+            .stats-card h3 {
+                font-size: 2.2rem;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+
+            .stats-card p {
+                font-size: 0.9rem;
+                opacity: 0.9;
+                margin: 0;
+                letter-spacing: 0.5px;
+            }
+
+            .stats-card.total {
+                background: linear-gradient(135deg, #2c6e49, #1f5437);
+            }
+            .stats-card.today {
+                background: linear-gradient(135deg, #f4a261, #e76f51);
+            }
+            .stats-card.month {
+                background: linear-gradient(135deg, #e9c46a, #f4a261);
+            }
+            .stats-card.profit {
+                background: linear-gradient(135deg, #52b788, #2c6e49);
+            }
+
+            /* Action Buttons */
+            .dashboard-actions {
+                display: flex;
+                gap: 12px;
+                margin-bottom: 25px;
+            }
+
+            .btn-action {
+                padding: 10px 24px;
+                border-radius: 40px;
+                font-weight: 500;
+                transition: all 0.2s;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            }
+
+            .btn-action:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .btn-primary {
+                background: linear-gradient(45deg, var(--primary-color), var(--dark-color));
+                border: none;
+            }
+
+            .product-item {
+                background: var(--light-color);
+                border-left: 4px solid var(--primary-color);
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+
+            /* Professional Invoice Styles */
+            .bill-preview {
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                color: #1e293b;
+                max-width: 800px;
+                margin: 0 auto;
+                border: 1px solid #ddd;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .bill-header {
+                text-align: center;
+                border-bottom: 3px solid var(--primary-color);
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+                background: #fafafa;
+                border-radius: 8px;
+            }
+
+            .bill-header h3 {
+                font-size: 1.8rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 5px;
+            }
+
+            .company-details {
+                font-size: 0.9rem;
+                color: #555;
+            }
+
+            .customer-details,
+            .invoice-details {
+                background: #f9f9f9;
+                padding: 12px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                border: 1px solid #eee;
+            }
+
+            .invoice-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+            }
+
+            .invoice-table th,
+            .invoice-table td {
+                border: 1px solid #ddd;
+                padding: 10px;
+                text-align: left;
+            }
+
+            .invoice-table th {
+                background-color: var(--primary-color);
+                color: white;
+                font-weight: 600;
+            }
+
+            .invoice-table tfoot td {
+                background-color: #f8f9fa;
+                font-weight: 500;
+            }
+
+            .signature-area {
+                margin-top: 30px;
+                display: flex;
+                justify-content: flex-end;
+                border-top: 1px solid #ccc;
+                padding-top: 20px;
+            }
+
+            .krishna-footer {
+                text-align: center;
+                margin-top: 20px;
+                font-size: 0.85rem;
+                color: #666;
+                border-top: 1px dashed #ccc;
+                padding-top: 15px;
+            }
+
+            .theme-switcher {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 1000;
+            }
+
+            /* Thermal Print Styles */
+            @media print {
+                .no-print {
+                    display: none !important;
+                }
+                body.thermal-print .bill-preview {
+                    width: 80mm;
+                    padding: 5mm;
+                    margin: 0;
+                    font-size: 10pt;
+                    box-shadow: none;
+                    border: none;
+                }
+                body.thermal-print .bill-preview .bill-header h3 {
+                    font-size: 12pt;
+                }
+                body.thermal-print .invoice-table th,
+                body.thermal-print .invoice-table td,
+                body.thermal-print .summary-table td {
+                    border: 1px solid #000 !important;
+                }
+            }
+
+            .action-buttons .btn-sm {
+                margin: 2px;
+                padding: 4px 8px;
+            }
+
+            /* Responsive table */
+            .table-responsive {
+                overflow-x: auto;
+            }
+        </style>
+    </head>
+    <body>
+        <nav
+            class="navbar navbar-expand-lg navbar-dark"
+            style="background: linear-gradient(45deg, var(--primary-color), var(--dark-color))"
+        >
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <div class="coop-logo"><i class="fas fa-tractor"></i></div>
+                    <span>Karmadi Vividh Karyakari Sahakari Mandali Ltd.</span>
+                </a>
+                <div class="d-flex">
+                    <button class="btn btn-outline-light btn-sm me-2 no-print" onclick="toggleDateFilter()">
+                        <i class="fas fa-calendar-alt"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-sm me-2 no-print" onclick="exportAllData()">
+                        <i class="fas fa-file-export"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-sm no-print" onclick="showCreateBill()">
+                        <i class="fas fa-plus"></i> New Bill
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div
+            class="date-filter no-print"
+            id="dateFilter"
+            style="display: none; background: var(--card-bg); padding: 15px; border-radius: 10px; margin: 10px"
+        >
+            <div class="row">
+                <div class="col-md-3">
+                    <label>From Date:</label><input type="date" class="form-control" id="filterFromDate" />
+                </div>
+                <div class="col-md-3">
+                    <label>To Date:</label><input type="date" class="form-control" id="filterToDate" />
+                </div>
+                <div class="col-md-3">
+                    <label>Filter Type:</label
+                    ><select class="form-select" id="filterType">
+                        <option value="all">All</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" onclick="applyDateFilter()">Filter</button
+                    ><button class="btn btn-secondary" onclick="clearDateFilter()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3 col-lg-2 sidebar d-md-block no-print">
+                    <div class="position-sticky pt-3">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" onclick="showDashboard()"
+                                    ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showCreateBill()"
+                                    ><i class="fas fa-file-invoice-dollar"></i> New Bill</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showAllBills()"
+                                    ><i class="fas fa-history"></i> Bill History</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showCustomers()"
+                                    ><i class="fas fa-users"></i> Customers</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showProducts()"
+                                    ><i class="fas fa-seedling"></i> Products</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showReports()"
+                                    ><i class="fas fa-chart-pie"></i> Profit & Loss</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showSettings()"
+                                    ><i class="fas fa-cog"></i> Settings</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showSignatureManager()"
+                                    ><i class="fas fa-signature"></i> Signatures</a
+                                >
+                            </li>
+                        </ul>
+                        <div class="mt-5 p-3" style="background: var(--light-color); border-radius: 10px">
+                            <h6 class="mb-3" style="color: var(--primary-color)">Quick Stats</h6>
+                            <div id="quickStats">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Total Bills:</span><span class="fw-bold" id="statBills">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Today's Bills:</span><span class="fw-bold" id="statToday">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Revenue:</span><span class="fw-bold" id="statRevenue">₹0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Profit:</span><span class="fw-bold" id="statProfit">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-10 ms-sm-auto px-4 py-4 animate-fadeIn" id="mainContent">
+                    <div id="contentArea">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="theme-switcher no-print">
+            <button
+                class="theme-btn"
+                style="background: var(--primary-color); color: white"
+                onclick="toggleThemeOptions()"
+            >
+                <i class="fas fa-palette"></i>
+            </button>
+            <div class="theme-options" id="themeOptions">
+                <h6>Color Themes</h6>
+                <div>
+                    <span class="theme-color active" style="background: #2c6e49" onclick="changeTheme('green')"></span
+                    ><span class="theme-color" style="background: #f4a261" onclick="changeTheme('orange')"></span
+                    ><span class="theme-color" style="background: #e9c46a" onclick="changeTheme('yellow')"></span>
+                </div>
+                <hr />
+                <button class="btn btn-sm w-100 mb-2" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon"></i> Dark Mode</button
+                ><button class="btn btn-sm w-100" onclick="resetTheme()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div class="modal fade" id="billModal" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">New Bill</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="billForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>Invoice Number</label
+                                    ><input type="text" class="form-control" id="invoiceNumber" readonly />
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Date</label><input type="date" class="form-control" id="billDate" required />
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <label>Customer Name *</label
+                                    ><input type="text" class="form-control" id="customerName" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Mobile *</label
+                                    ><input type="tel" class="form-control" id="customerPhone" required />
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label>Address</label
+                                ><textarea class="form-control" id="customerAddress" rows="2"></textarea>
+                            </div>
+                            <div class="card mb-3">
+                                <div class="card-header bg-light d-flex justify-content-between">
+                                    <h6 class="mb-0"><i class="fas fa-boxes"></i> Products / Items</h6>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        onclick="addServiceRow()"
+                                    >
+                                        <i class="fas fa-plus"></i> Add Item
+                                    </button>
+                                </div>
+                                <div class="card-body"><div id="servicesContainer"></div></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label>Discount (₹)</label
+                                    ><input
+                                        type="number"
+                                        class="form-control"
+                                        id="discount"
+                                        min="0"
+                                        value="0"
+                                        onchange="calculateTotal()"
+                                    />
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Tax (%)</label
+                                    ><input
+                                        type="number"
+                                        class="form-control"
+                                        id="tax"
+                                        min="0"
+                                        value="0"
+                                        onchange="calculateTotal()"
+                                    />
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Advance Paid</label
+                                    ><input
+                                        type="number"
+                                        class="form-control"
+                                        id="advance"
+                                        min="0"
+                                        value="0"
+                                        onchange="calculateTotal()"
+                                    />
+                                </div>
+                                <div class="col-md-3">
+                                    <label>Payment Method</label
+                                    ><select class="form-select" id="paymentMethod">
+                                        <option>Cash</option>
+                                        <option>UPI</option>
+                                        <option>Card</option>
+                                        <option>Bank Transfer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt-2">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>Subtotal: ₹<span id="subtotal">0</span></h6>
+                                        <h6>Tax: ₹<span id="taxAmount">0</span></h6>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <h4 class="text-primary">Total: ₹<span id="totalAmount">0</span></h4>
+                                        <h6>Balance Due: ₹<span id="balanceDue">0</span></h6>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label>Notes</label><textarea class="form-control" id="notes" rows="2"></textarea>
+                            </div>
+                            <div class="mb-2">
+                                <label>Select Signature</label
+                                ><select class="form-select" id="billSignature">
+                                    <option value="">No Signature</option>
+                                </select>
+                            </div>
+                            <input type="hidden" id="billId" />
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button
+                        ><button class="btn btn-primary" onclick="previewBill()">Preview</button
+                        ><button class="btn btn-success" onclick="saveBill()">Save Bill</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="billPreviewModal" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Bill Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8"><div id="billToPrint"></div></div>
+                            <div class="col-md-4">
+                                <div class="card mb-3">
+                                    <div class="card-header">UPI QR Code</div>
+                                    <div class="card-body">
+                                        <select class="form-select mb-2" id="qrAmountSelect" onchange="updateQRCode()">
+                                            <option value="total">Total Amount</option>
+                                            <option value="balance">Balance Due</option>
+                                            <option value="custom">Custom Amount</option></select
+                                        ><input
+                                            type="number"
+                                            id="qrCustomAmount"
+                                            placeholder="Amount"
+                                            class="form-control mb-2"
+                                            style="display: none"
+                                            onchange="updateQRCode()"
+                                        />
+                                        <div id="qrCodeImage"></div>
+                                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="copyUPILink()">
+                                            Copy UPI Link
+                                        </button>
+                                        <div class="alert alert-info mt-2">
+                                            <small>UPI ID: <span id="displayUpiId"></span></small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-header">Add Signature</div>
+                                    <div class="card-body">
+                                        <select
+                                            class="form-select mb-2"
+                                            id="previewSignatureSelect"
+                                            onchange="updatePreviewSignature()"
+                                        >
+                                            <option value="">No Signature</option></select
+                                        ><canvas
+                                            id="previewSignatureCanvas"
+                                            class="signature-canvas"
+                                            style="border: 1px solid #ccc; width: 100%; height: 150px"
+                                        ></canvas>
+                                        <div class="d-flex gap-2 mt-2">
+                                            <button class="btn btn-sm btn-danger" onclick="clearPreviewSignature()">
+                                                Clear</button
+                                            ><button class="btn btn-sm btn-primary" onclick="savePreviewSignature()">
+                                                Use This
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="text"
+                                            id="previewSignatureName"
+                                            placeholder="Name"
+                                            class="form-control mt-2"
+                                        /><input
+                                            type="text"
+                                            id="previewSignatureDesignation"
+                                            placeholder="Designation"
+                                            class="form-control mt-2"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick="printBill()">
+                            <i class="fas fa-print"></i> Print (A4)
+                        </button>
+                        <button class="btn btn-info" onclick="printThermalBill()">
+                            <i class="fas fa-receipt"></i> Thermal Print (80mm)
+                        </button>
+                        <button class="btn btn-success" onclick="downloadBillPDF()">Download PDF</button>
+                        <button class="btn btn-warning" onclick="sendBillToCustomer()">WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="viewBillModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Bill Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" id="viewBillContent"></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="profitLossDetailsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 id="profitLossTitle">Details</h5>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" id="profitLossDetails"></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="signatureManagerModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Signature Manager</h5>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Draw New Signature</h6>
+                                <canvas
+                                    id="signatureCanvas"
+                                    class="signature-canvas"
+                                    style="border: 1px solid #ccc; width: 100%; height: 180px"
+                                ></canvas>
+                                <div class="mt-2">
+                                    <button class="btn btn-danger btn-sm" onclick="clearSignature()">Clear</button
+                                    ><button class="btn btn-primary btn-sm" onclick="saveSignature()">Save</button>
+                                </div>
+                                <input
+                                    type="text"
+                                    id="signatureName"
+                                    placeholder="Name"
+                                    class="form-control mt-2"
+                                /><input
+                                    type="text"
+                                    id="signatureDesignation"
+                                    placeholder="Designation"
+                                    class="form-control mt-2"
+                                />
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Saved Signatures</h6>
+                                <div id="signaturesList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Edit Modal -->
+        <div class="modal fade" id="customerModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Edit Customer</h5>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editCustomerId" /><label>Name</label
+                        ><input class="form-control" id="editCustomerName" /><label>Phone</label
+                        ><input class="form-control" id="editCustomerPhone" /><label>Address</label
+                        ><textarea class="form-control" id="editCustomerAddress"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick="saveCustomerEdit()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Edit Modal -->
+        <div class="modal fade" id="productModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Edit Product</h5>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editProductId" /><label>Name</label
+                        ><input class="form-control" id="editProductName" /><label>Price (₹)</label
+                        ><input class="form-control" id="editProductPrice" type="number" /><label>Cost (₹)</label
+                        ><input class="form-control" id="editProductCost" type="number" />
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick="saveProductEdit()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            let bills = JSON.parse(localStorage.getItem("karmadiBills")) || [];
+            let customers = JSON.parse(localStorage.getItem("karmadiCustomers")) || [];
+            let products = JSON.parse(localStorage.getItem("karmadiProducts")) || [
+                { id: "1", name: "Urea (Fertilizer)", price: 300, cost: 250 },
+                { id: "2", name: "DAP (Fertilizer)", price: 1350, cost: 1150 },
+                { id: "3", name: "Potash", price: 800, cost: 700 },
+                { id: "4", name: "Imidacloprid (Insecticide)", price: 450, cost: 380 },
+                { id: "5", name: "Cypermethrin", price: 320, cost: 280 },
+                { id: "6", name: "Glyphosate (Weedicide)", price: 550, cost: 470 },
+                { id: "7", name: "Mancozeb (Fungicide)", price: 400, cost: 330 },
+                { id: "8", name: "Hybrid Maize Seeds", price: 1800, cost: 1500 },
+                { id: "9", name: "Other Item", price: 0, cost: 0 },
+            ];
+            let signatures = JSON.parse(localStorage.getItem("karmadiSignatures")) || [
+                {
+                    id: "default",
+                    name: "Manager Signature",
+                    designation: "Manager",
+                    dataUrl:
+                        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgMjAwIDYwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0yMCAzMEM0MCAyMCA2MCA0MCA4MCAzMEMxMDAgMjAgMTIwIDQwIDE0MCAzMEMxNjAgMjAgMTgwIDQwIDIwMCAzMCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=",
+                },
+            ];
+            let settings = JSON.parse(localStorage.getItem("karmadiSettings")) || {
+                businessName: "Karmadi Vividh Karyakari Sahakari Mandali Ltd.",
+                owner: "Cooperative Society",
+                businessPhone: "9876543210",
+                businessAddress: "Karmadi, Amreli District, Gujarat",
+                gstNumber: "24AAAAA0000A1Z5",
+                taxRate: 0,
+                currency: "₹",
+                footerNote: "Thank you for choosing quality inputs. Happy Farming!",
+                terms: "1. Goods once sold will not be taken back.\n2. Payment due on bill date.\n3. For any queries, contact us.",
+                upiId: "karmadicoop@okhdfcbank",
+                payeeName: "Karmadi Co-op Society",
+            };
+            let currentBill = null;
+            let isEditMode = false;
+            let signaturePad = null,
+                previewSignaturePad = null;
+            let currentTheme = localStorage.getItem("karmadiTheme") || "green";
+            let isDarkMode = localStorage.getItem("karmadiDarkMode") === "true";
+
+            // ========== Core Functions ==========
+            function generateInvoiceNumber() {
+                let d = new Date(),
+                    y = d.getFullYear().toString().slice(-2),
+                    m = (d.getMonth() + 1).toString().padStart(2, "0"),
+                    dt = d.getDate().toString().padStart(2, "0"),
+                    seq = (bills.filter((b) => b.date === d.toISOString().split("T")[0]).length + 1)
+                        .toString()
+                        .padStart(3, "0");
+                document.getElementById("invoiceNumber").value = `KM${y}${m}${dt}${seq}`;
+            }
+            function addServiceRow() {
+                let id = Date.now(),
+                    container = document.getElementById("servicesContainer"),
+                    row = document.createElement("div");
+                row.className = "product-item";
+                row.id = `row${id}`;
+                row.innerHTML = `<div class="row align-items-center"><div class="col-md-5"><select class="form-control form-select product-select" onchange="updateProductRow(this,'${id}')"><option value="">Select Product</option>${products.map((p) => `<option value="${p.name}" data-price="${p.price}">${p.name} (₹${p.price})</option>`).join("")}</select><input type="text" class="form-control mt-1 other-item-input" placeholder="Custom item name" style="display:none" id="otherInput${id}"></div><div class="col-md-2"><input type="number" class="form-control product-price" placeholder="Price" value="0" onchange="calculateTotal()"></div><div class="col-md-2"><input type="number" class="form-control product-qty" placeholder="Qty" value="1" min="1" onchange="calculateTotal()"></div><div class="col-md-2"><input type="text" class="form-control" readonly placeholder="Total" id="totalRow${id}"></div><div class="col-md-1"><button class="btn btn-danger btn-sm" onclick="removeServiceRow('${id}')"><i class="fas fa-trash"></i></button></div></div>`;
+                container.appendChild(row);
+                calculateTotal();
+            }
+            function updateProductRow(select, rowId) {
+                let opt = select.options[select.selectedIndex],
+                    price = opt.getAttribute("data-price") || 0;
+                let row = select.closest(".product-item"),
+                    priceInput = row.querySelector(".product-price"),
+                    otherInput = row.querySelector(".other-item-input");
+                priceInput.value = price;
+                if (opt.value === "Other Item") otherInput.style.display = "block";
+                else otherInput.style.display = "none";
+                calculateTotal();
+            }
+            function removeServiceRow(id) {
+                let el = document.getElementById(`row${id}`);
+                if (el && document.querySelectorAll(".product-item").length > 1) el.remove();
+                else alert("At least one item is required");
+                calculateTotal();
+            }
+            function calculateTotal() {
+                let subtotal = 0;
+                document.querySelectorAll(".product-item").forEach((row) => {
+                    let price = parseFloat(row.querySelector(".product-price").value) || 0,
+                        qty = parseFloat(row.querySelector(".product-qty").value) || 1,
+                        total = price * qty;
+                    subtotal += total;
+                    let rowId = row.id.replace("row", "");
+                    let totalSpan = document.getElementById(`totalRow${rowId}`);
+                    if (totalSpan) totalSpan.value = total.toFixed(2);
+                });
+                let discount = parseFloat(document.getElementById("discount").value) || 0,
+                    taxRate = parseFloat(document.getElementById("tax").value) || 0,
+                    advance = parseFloat(document.getElementById("advance").value) || 0,
+                    taxAmount = (subtotal - discount) * (taxRate / 100),
+                    total = subtotal - discount + taxAmount,
+                    balance = total - advance;
+                document.getElementById("subtotal").innerText = subtotal.toFixed(2);
+                document.getElementById("taxAmount").innerText = taxAmount.toFixed(2);
+                document.getElementById("totalAmount").innerText = total.toFixed(2);
+                document.getElementById("balanceDue").innerText = balance.toFixed(2);
+            }
+            function getBillFormData() {
+                let items = [];
+                let totalCost = 0;
+                document.querySelectorAll(".product-item").forEach((row) => {
+                    let nameSelect = row.querySelector(".product-select").value;
+                    let price = parseFloat(row.querySelector(".product-price").value) || 0;
+                    let qty = parseFloat(row.querySelector(".product-qty").value) || 1;
+                    let customName = "";
+                    if (nameSelect === "Other Item") {
+                        let inp = row.querySelector(".other-item-input");
+                        if (inp) customName = inp.value;
+                    }
+                    let finalName = customName || nameSelect;
+                    if (finalName && price > 0) {
+                        let prod = products.find((p) => p.name === nameSelect);
+                        let costPer = prod ? prod.cost : price * 0.8;
+                        totalCost += costPer * qty;
+                        items.push({ name: finalName, price, qty, amount: price * qty, customName, status: "Sold" });
+                    }
+                });
+                let subtotal = parseFloat(document.getElementById("subtotal").innerText) || 0,
+                    discount = parseFloat(document.getElementById("discount").value) || 0,
+                    tax = parseFloat(document.getElementById("tax").value) || 0,
+                    taxAmount = parseFloat(document.getElementById("taxAmount").innerText) || 0,
+                    advance = parseFloat(document.getElementById("advance").value) || 0,
+                    total = parseFloat(document.getElementById("totalAmount").innerText) || 0,
+                    balance = parseFloat(document.getElementById("balanceDue").innerText) || 0,
+                    signatureId = document.getElementById("billSignature").value,
+                    signature = signatures.find((s) => s.id === signatureId);
+                return {
+                    id: isEditMode ? document.getElementById("billId").value : Date.now().toString(),
+                    invoiceNumber: document.getElementById("invoiceNumber").value,
+                    date: document.getElementById("billDate").value,
+                    customerName: document.getElementById("customerName").value,
+                    customerPhone: document.getElementById("customerPhone").value,
+                    customerAddress: document.getElementById("customerAddress").value,
+                    services: items,
+                    subtotal,
+                    discount,
+                    tax,
+                    taxAmount,
+                    advance,
+                    total,
+                    balance,
+                    cost: totalCost,
+                    profit: total - totalCost,
+                    paymentMethod: document.getElementById("paymentMethod").value,
+                    notes: document.getElementById("notes").value,
+                    signatureId,
+                    signature,
+                    status: balance > 0 ? "pending" : "paid",
+                };
+            }
+            function validateBill(d) {
+                if (!d.customerName.trim()) {
+                    alert("Please enter customer name");
+                    return false;
+                }
+                if (!d.customerPhone.trim() || d.customerPhone.length < 10) {
+                    alert("Please enter a valid mobile number");
+                    return false;
+                }
+                if (d.services.length === 0) {
+                    alert("Add at least one product");
+                    return false;
+                }
+                return true;
+            }
+            function saveBill() {
+                let data = getBillFormData();
+                if (!validateBill(data)) return;
+                if (!customers.find((c) => c.phone === data.customerPhone))
+                    customers.push({
+                        id: Date.now().toString(),
+                        name: data.customerName,
+                        phone: data.customerPhone,
+                        address: data.customerAddress,
+                    });
+                localStorage.setItem("karmadiCustomers", JSON.stringify(customers));
+                if (isEditMode) {
+                    let index = bills.findIndex((b) => b.id === data.id);
+                    if (index !== -1) bills[index] = data;
+                    else bills.push(data);
+                } else bills.push(data);
+                localStorage.setItem("karmadiBills", JSON.stringify(bills));
+                alert("Bill saved successfully");
+                bootstrap.Modal.getInstance(document.getElementById("billModal")).hide();
+                showDashboard();
+            }
+            function previewBill() {
+                let data = getBillFormData();
+                if (!validateBill(data)) return;
+                currentBill = data;
+                document.getElementById("billToPrint").innerHTML = generateBillHTML(data);
+                loadSignaturesIntoPreviewSelect();
+                setTimeout(() => {
+                    let canvas = document.getElementById("previewSignatureCanvas");
+                    if (canvas) {
+                        canvas.width = canvas.offsetWidth;
+                        canvas.height = 150;
+                        previewSignaturePad = new SignaturePad(canvas, { backgroundColor: "white" });
+                    }
+                }, 100);
+                document.getElementById("displayUpiId").innerText = settings.upiId;
+                updateQRCode();
+                new bootstrap.Modal(document.getElementById("billPreviewModal")).show();
+            }
+            function generateBillHTML(bill) {
+                let rows = "";
+                bill.services.forEach((s, i) => {
+                    rows += `<tr><td class="text-center">${i + 1}</td><td>${s.name}</td><td class="text-center">${s.qty}</td><td class="text-end">₹${s.price.toFixed(2)}</td><td class="text-end">₹${(s.qty * s.price).toFixed(2)}</td></tr>`;
+                });
+                let summaryRows = `
+                <tr><td colspan="4" class="text-end"><strong>Subtotal</strong></td><td class="text-end"><strong>₹${bill.subtotal.toFixed(2)}</strong></td></tr>
+                ${bill.discount > 0 ? `<tr><td colspan="4" class="text-end">Discount</td><td class="text-end">-₹${bill.discount.toFixed(2)}</td></tr>` : ""}
+                ${bill.tax > 0 ? `<tr><td colspan="4" class="text-end">Tax (${bill.tax}%)</td><td class="text-end">₹${bill.taxAmount.toFixed(2)}</td></tr>` : ""}
+                <tr><td colspan="4" class="text-end"><strong>Total Amount</strong></td><td class="text-end"><strong>₹${bill.total.toFixed(2)}</strong></td></tr>
+                ${
+                    bill.advance > 0
+                        ? `<tr><td colspan="4" class="text-end">Advance Paid</td><td class="text-end">-₹${bill.advance.toFixed(2)}</td></tr>
+                <tr><td colspan="4" class="text-end"><strong>Balance Due</strong></td><td class="text-end"><strong>₹${bill.balance.toFixed(2)}</strong></td></tr>`
+                        : ""
+                }
+            `;
+                let signHtml = bill.signature
+                    ? `<div class="signature-area"><div class="text-center"><img src="${bill.signature.dataUrl}" style="max-height:70px"><div><strong>${bill.signature.name}</strong><br><small>${bill.signature.designation}</small></div></div></div>`
+                    : "";
+                return `
+                <div class="bill-preview">
+                    <div class="bill-header">
+                        <div class="coop-logo" style="margin:0 auto;width:50px;height:50px;font-size:1.8rem;"><i class="fas fa-tractor"></i></div>
+                        <h3>${settings.businessName}</h3>
+                        <div class="company-details">Fertilizers, Pesticides & Seeds Distributor<br>${settings.businessAddress} | Phone: ${settings.businessPhone} | GST: ${settings.gstNumber}</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 customer-details">
+                            <strong>Customer Details:</strong><br>
+                            ${bill.customerName}<br>
+                            Mobile: ${bill.customerPhone}<br>
+                            ${bill.customerAddress || ""}
+                        </div>
+                        <div class="col-md-6 invoice-details text-end">
+                            <strong>Invoice Details:</strong><br>
+                            Invoice No: ${bill.invoiceNumber}<br>
+                            Date: ${bill.date}<br>
+                            Payment: ${bill.paymentMethod}
+                        </div>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr><th>#</th><th>Item</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Amount</th></tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot>${summaryRows}</tfoot>
+                    </table>
+                    
+                    <div class="mb-3">
+                        <strong>Terms & Conditions:</strong><br>
+                        <p style="white-space: pre-line; font-size:0.85rem;">${settings.terms}</p>
+                    </div>
+                    
+                    ${signHtml}
+                    
+                    <div class="krishna-footer">
+                        ${settings.footerNote}<br>
+                        🙏 Happy Farming! 🙏
+                    </div>
+                </div>
+            `;
+            }
+            function updateQRCode() {
+                if (!currentBill) return;
+                let amount = currentBill.total;
+                let select = document.getElementById("qrAmountSelect");
+                if (select.value === "balance") amount = currentBill.balance;
+                else if (select.value === "custom")
+                    amount = parseFloat(document.getElementById("qrCustomAmount").value) || 0;
+                document.getElementById("qrCustomAmount").style.display = select.value === "custom" ? "block" : "none";
+                let upi = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.payeeName)}&am=${amount}&cu=INR&tn=Karmadi Bill`;
+                let qr = qrcode(0, "M");
+                qr.addData(upi);
+                qr.make();
+                document.getElementById("qrCodeImage").innerHTML = qr.createImgTag(5);
+            }
+            function copyUPILink() {
+                if (!currentBill) return;
+                let amount = currentBill.total;
+                if (document.getElementById("qrAmountSelect").value === "balance") amount = currentBill.balance;
+                else if (document.getElementById("qrAmountSelect").value === "custom")
+                    amount = parseFloat(document.getElementById("qrCustomAmount").value) || 0;
+                let link = `upi://pay?pa=${settings.upiId}&pn=${settings.payeeName}&am=${amount}&cu=INR`;
+                navigator.clipboard.writeText(link);
+                alert("UPI link copied to clipboard");
+            }
+            function printBill() {
+                let content = document.getElementById("billToPrint").innerHTML;
+                let win = window.open("", "_blank");
+                win.document.write(
+                    `<html><head><title>Bill</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/css/bootstrap.min.css" rel="stylesheet"><style>body { padding: 20px; } .no-print, .theme-switcher, .btn { display: none; } .bill-preview { max-width: 100%; margin: 0; box-shadow: none; }</style></head><body>${content}</body></html>`
+                );
+                win.print();
+            }
+            function printThermalBill() {
+                let content = document.getElementById("billToPrint").innerHTML;
+                let win = window.open("", "_blank");
+                win.document.write(
+                    `<html><head><title>Thermal Bill</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/css/bootstrap.min.css" rel="stylesheet"><style>body { width: 80mm; margin: 0; padding: 2mm; font-size: 10pt; } .bill-preview { padding: 0; margin: 0; border: none; box-shadow: none; } .invoice-table th, .invoice-table td, .summary-table td { border: 1px solid #000 !important; } .no-print, .btn, .theme-switcher { display: none; } .bill-header h3 { font-size: 12pt; }</style></head><body>${content}</body></html>`
+                );
+                win.print();
+            }
+            async function downloadBillPDF() {
+                let element = document.getElementById("billToPrint");
+                let canvas = await html2canvas(element, { scale: 2 });
+                let imgData = canvas.toDataURL("image/png");
+                let { jsPDF } = window.jspdf;
+                let doc = new jsPDF("p", "mm", "a4");
+                let imgWidth = 190;
+                let imgHeight = (canvas.height * imgWidth) / canvas.width;
+                doc.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+                doc.save(`${currentBill.invoiceNumber}.pdf`);
+            }
+            function sendBillToCustomer() {
+                if (currentBill && currentBill.customerPhone)
+                    window.open(
+                        `https://wa.me/91${currentBill.customerPhone}?text=Dear ${currentBill.customerName}, your invoice ${currentBill.invoiceNumber} for ₹${currentBill.total} is ready. Thank you.`,
+                        "_blank"
+                    );
+                else alert("No phone number available");
+            }
+            function showEditBill(billId) {
+                let bill = bills.find((b) => b.id === billId);
+                if (!bill) return;
+                isEditMode = true;
+                document.getElementById("billId").value = bill.id;
+                document.getElementById("invoiceNumber").value = bill.invoiceNumber;
+                document.getElementById("billDate").value = bill.date;
+                document.getElementById("customerName").value = bill.customerName;
+                document.getElementById("customerPhone").value = bill.customerPhone;
+                document.getElementById("customerAddress").value = bill.customerAddress || "";
+                document.getElementById("discount").value = bill.discount;
+                document.getElementById("tax").value = bill.tax;
+                document.getElementById("advance").value = bill.advance;
+                document.getElementById("paymentMethod").value = bill.paymentMethod;
+                document.getElementById("notes").value = bill.notes || "";
+                document.getElementById("billSignature").value = bill.signatureId || "";
+                document.getElementById("servicesContainer").innerHTML = "";
+                bill.services.forEach((service) => {
+                    let id = addServiceRow();
+                    let row = document.getElementById(`row${id}`);
+                    if (row) {
+                        row.querySelector(".product-select").value = service.name;
+                        row.querySelector(".product-price").value = service.price;
+                        row.querySelector(".product-qty").value = service.qty || 1;
+                        if (service.customName && service.name === "Other Item") {
+                            let other = row.querySelector(".other-item-input");
+                            if (other) {
+                                other.style.display = "block";
+                                other.value = service.customName;
+                            }
+                        }
+                    }
+                });
+                calculateTotal();
+                new bootstrap.Modal(document.getElementById("billModal")).show();
+            }
+            function deleteBill(billId) {
+                if (confirm("Delete this bill permanently?")) {
+                    bills = bills.filter((b) => b.id !== billId);
+                    localStorage.setItem("karmadiBills", JSON.stringify(bills));
+                    showAllBills();
+                }
+            }
+            async function downloadBillPDFById(billId) {
+                let bill = bills.find((b) => b.id === billId);
+                if (!bill) return;
+                let tempDiv = document.createElement("div");
+                tempDiv.innerHTML = generateBillHTML(bill);
+                tempDiv.style.position = "absolute";
+                tempDiv.style.left = "-9999px";
+                document.body.appendChild(tempDiv);
+                let canvas = await html2canvas(tempDiv, { scale: 2 });
+                let imgData = canvas.toDataURL("image/png");
+                let { jsPDF } = window.jspdf;
+                let doc = new jsPDF("p", "mm", "a4");
+                let imgWidth = 190;
+                let imgHeight = (canvas.height * imgWidth) / canvas.width;
+                doc.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+                doc.save(`${bill.invoiceNumber}.pdf`);
+                document.body.removeChild(tempDiv);
+            }
+            function sendBillToCustomerById(billId) {
+                let bill = bills.find((b) => b.id === billId);
+                if (bill && bill.customerPhone)
+                    window.open(
+                        `https://wa.me/91${bill.customerPhone}?text=Dear ${bill.customerName}, your invoice ${bill.invoiceNumber} for ₹${bill.total} is ready. Thank you.`,
+                        "_blank"
+                    );
+                else alert("Phone number missing");
+            }
+
+            // ========== Enhanced Dashboard ==========
+            function showDashboard() {
+                document.getElementById("contentArea").innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <h2 style="color: var(--primary-color); font-weight: 600;">Dashboard</h2>
+                    <div class="dashboard-actions">
+                        <button class="btn btn-primary btn-action no-print" onclick="showCreateBill()">
+                            <i class="fas fa-plus me-2"></i> New Bill
+                        </button>
+                        <button class="btn btn-success btn-action no-print" onclick="downloadReport('pdf')">
+                            <i class="fas fa-chart-line me-2"></i> Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row mb-4" id="dashboardStats">
+                    <!-- Stats will be loaded -->
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-receipt me-2"></i> Recent Bills</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr><th>Invoice No</th><th>Date</th><th>Customer</th><th>Services</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="recentBillsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+                loadDashboardStats();
+                loadRecentBills();
+            }
+
+            function loadDashboardStats() {
+                let today = new Date().toISOString().split("T")[0];
+                let totalRev = 0,
+                    todayRev = 0,
+                    monthRev = 0,
+                    totalProfit = 0;
+                bills.forEach((b) => {
+                    totalRev += b.total;
+                    totalProfit += b.profit || 0;
+                    if (b.date === today) todayRev += b.total;
+                    let bd = new Date(b.date);
+                    if (bd.getMonth() === new Date().getMonth() && bd.getFullYear() === new Date().getFullYear())
+                        monthRev += b.total;
+                });
+                document.getElementById("dashboardStats").innerHTML = `
+                <div class="col-md-3">
+                    <div class="stats-card total">
+                        <i class="fas fa-rupee-sign"></i>
+                        <h3>₹${totalRev.toLocaleString("en-IN")}</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card today">
+                        <i class="fas fa-calendar-day"></i>
+                        <h3>₹${todayRev.toLocaleString("en-IN")}</h3>
+                        <p>Today's Revenue</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card month">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h3>₹${monthRev.toLocaleString("en-IN")}</h3>
+                        <p>This Month</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card profit">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>₹${Math.round(totalProfit).toLocaleString("en-IN")}</h3>
+                        <p>Total Profit</p>
+                    </div>
+                </div>
+            `;
+                document.getElementById("statBills").innerText = bills.length;
+                document.getElementById("statToday").innerText = bills.filter((b) => b.date === today).length;
+                document.getElementById("statRevenue").innerText = `₹${totalRev.toLocaleString("en-IN")}`;
+                document.getElementById("statProfit").innerText = `₹${Math.round(totalProfit).toLocaleString("en-IN")}`;
+            }
+
+            function loadRecentBills() {
+                let recent = bills.slice(-5).reverse();
+                let html = "";
+                recent.forEach((b) => {
+                    let servicesList = b.services
+                        .slice(0, 2)
+                        .map((s) => s.name)
+                        .join(", ");
+                    html += `
+                    <tr>
+                        <td>${b.invoiceNumber}</td>
+                        <td>${b.date}</td>
+                        <td>${b.customerName}</td>
+                        <td>${servicesList}${b.services.length > 2 ? "..." : ""}</td>
+                        <td>₹${b.total}</td>
+                        <td><span class="badge ${b.balance > 0 ? "bg-warning" : "bg-success"}">${b.balance > 0 ? "Pending" : "Paid"}</span></td>
+                        <td class="action-buttons">
+                            <button class="btn btn-sm btn-info" onclick="viewBillDetails('${b.id}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-warning" onclick="showEditBill('${b.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteBill('${b.id}')"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm btn-success" onclick="downloadBillPDFById('${b.id}')"><i class="fas fa-file-pdf"></i></button>
+                            <button class="btn btn-sm btn-success" onclick="sendBillToCustomerById('${b.id}')"><i class="fab fa-whatsapp"></i></button>
+                        </td>
+                    </tr>
+                `;
+                });
+                document.getElementById("recentBillsBody").innerHTML = html;
+            }
+
+            function downloadReport(format) {
+                if (format === "pdf") downloadProfitLossPDF();
+                else downloadProfitLossExcel();
+            }
+
+            function downloadProfitLossPDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(16);
+                doc.setTextColor(44, 110, 73);
+                doc.text("Karmadi Co-op - Profit & Loss Report", 105, 15, null, null, "center");
+                doc.setFontSize(12);
+                doc.setTextColor(0);
+                doc.text(`Report Date: ${new Date().toLocaleDateString()}`, 105, 25, null, null, "center");
+                let y = 40;
+                doc.setFontSize(14);
+                doc.text("Summary", 20, y);
+                y += 10;
+                let totalRev = 0,
+                    totalCost = 0,
+                    totalProfit = 0;
+                bills.forEach((b) => {
+                    totalRev += b.total;
+                    totalCost += b.cost || b.total * 0.7;
+                    totalProfit += b.profit || b.total * 0.3;
+                });
+                doc.text(`Total Revenue: ₹${totalRev.toLocaleString("en-IN")}`, 25, y);
+                y += 7;
+                doc.text(`Total Cost: ₹${totalCost.toLocaleString("en-IN")}`, 25, y);
+                y += 7;
+                doc.text(`Net Profit: ₹${totalProfit.toLocaleString("en-IN")}`, 25, y);
+                doc.save(`profit-loss-${new Date().toISOString().split("T")[0]}.pdf`);
+            }
+
+            function downloadProfitLossExcel() {
+                let wsData = [["Date", "Invoice", "Customer", "Total", "Profit"]];
+                bills.forEach((b) => {
+                    wsData.push([b.date, b.invoiceNumber, b.customerName, b.total, b.profit || 0]);
+                });
+                let wb = XLSX.utils.book_new();
+                let ws = XLSX.utils.aoa_to_sheet(wsData);
+                XLSX.utils.book_append_sheet(wb, ws, "ProfitLoss");
+                XLSX.writeFile(wb, `profit-loss-${new Date().toISOString().split("T")[0]}.xlsx`);
+            }
+
+            function viewBillDetails(id) {
+                let b = bills.find((x) => x.id == id);
+                if (!b) return;
+                let rows = "";
+                b.services.forEach((s, i) => {
+                    rows += `<tr><td>${i + 1}</td><td>${s.name}</td><td class="text-center">${s.qty}</td><td class="text-end">₹${s.price}</td><td class="text-end">₹${s.qty * s.price}</td></tr>`;
+                });
+                let summaryRows = `<tr><td colspan="4" class="text-end"><strong>Subtotal</strong></td><td class="text-end"><strong>₹${b.subtotal.toFixed(2)}</strong></td></tr>
+            ${b.discount > 0 ? `<tr><td colspan="4" class="text-end">Discount</td><td class="text-end">-₹${b.discount.toFixed(2)}</td></tr>` : ""}
+            ${b.tax > 0 ? `<tr><td colspan="4" class="text-end">Tax (${b.tax}%)</td><td class="text-end">₹${b.taxAmount.toFixed(2)}</td></tr>` : ""}
+            <tr><td colspan="4" class="text-end"><strong>Total Amount</strong></td><td class="text-end"><strong>₹${b.total.toFixed(2)}</strong></td></tr>
+            ${
+                b.advance > 0
+                    ? `<tr><td colspan="4" class="text-end">Advance Paid</td><td class="text-end">-₹${b.advance.toFixed(2)}</td></tr>
+            <tr><td colspan="4" class="text-end"><strong>Balance Due</strong></td><td class="text-end"><strong>₹${b.balance.toFixed(2)}</strong></td></tr>`
+                    : ""
+            }`;
+                let html = `<div class="bill-preview"><div class="bill-header"><div class="coop-logo" style="margin:0 auto;width:50px;height:50px;font-size:1.8rem;"><i class="fas fa-tractor"></i></div><h3>${settings.businessName}</h3><div class="company-details">Fertilizers, Pesticides & Seeds Distributor<br>${settings.businessAddress} | Phone: ${settings.businessPhone}</div></div><div class="row"><div class="col-md-6"><strong>Customer:</strong> ${b.customerName}<br>Mobile: ${b.customerPhone}<br>${b.customerAddress || ""}</div><div class="col-md-6 text-end"><strong>Invoice:</strong> ${b.invoiceNumber}<br>Date: ${b.date}<br>Payment: ${b.paymentMethod}</div></div><table class="invoice-table"><thead><tr><th>#</th><th>Item</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Amount</th></tr></thead><tbody>${rows}</tbody><tfoot>${summaryRows}</tfoot></table><div class="krishna-footer">${settings.footerNote}<br>🙏 Happy Farming! 🙏</div></div>`;
+                document.getElementById("viewBillContent").innerHTML = html;
+                new bootstrap.Modal(document.getElementById("viewBillModal")).show();
+            }
+            function showAllBills() {
+                document.getElementById("contentArea").innerHTML =
+                    `<h2>All Bills</h2><div class="card"><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="allBillsBody"></tbody></table></div></div></div>`;
+                let html = "";
+                bills.forEach((b) => {
+                    html += `<tr><td>${b.invoiceNumber}</td><td>${b.date}</td><td>${b.customerName}</td><td>₹${b.total}</td><td>₹${b.balance}</td><td class="action-buttons"><button class="btn btn-sm btn-info" onclick="viewBillDetails('${b.id}')"><i class="fas fa-eye"></i></button> <button class="btn btn-sm btn-warning" onclick="showEditBill('${b.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteBill('${b.id}')"><i class="fas fa-trash"></i></button> <button class="btn btn-sm btn-success" onclick="downloadBillPDFById('${b.id}')"><i class="fas fa-file-pdf"></i></button> <button class="btn btn-sm btn-success" onclick="sendBillToCustomerById('${b.id}')"><i class="fab fa-whatsapp"></i></button></td></tr>`;
+                });
+                document.getElementById("allBillsBody").innerHTML = html;
+            }
+            function showProducts() {
+                document.getElementById("contentArea").innerHTML =
+                    `<h2>Products / Items</h2><div class="card"><div class="card-header d-flex justify-content-between"><span>Product List</span><button class="btn btn-sm btn-light" onclick="addProduct()">+ Add Product</button></div><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Selling Price (₹)</th><th>Cost Price (₹)</th><th>Profit</th><th>Actions</th></tr></thead><tbody id="productList"></tbody></table></div></div></div>`;
+                renderProducts();
+            }
+            function renderProducts() {
+                let html = "";
+                products.forEach((p) => {
+                    let profit = p.price - p.cost;
+                    html += `<tr><td>${p.name}</td><td>₹${p.price}</td><td>₹${p.cost}</td><td>₹${profit}</td><td><button class="btn btn-sm btn-warning" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
+                });
+                document.getElementById("productList") && (document.getElementById("productList").innerHTML = html);
+            }
+            function addProduct() {
+                let name = prompt("Product name");
+                if (!name) return;
+                let price = parseFloat(prompt("Selling price (₹)"));
+                if (isNaN(price)) return;
+                let cost = parseFloat(prompt("Cost price (₹)")) || price * 0.8;
+                let newId = Date.now().toString();
+                products.push({ id: newId, name, price, cost });
+                localStorage.setItem("karmadiProducts", JSON.stringify(products));
+                renderProducts();
+            }
+            function editProduct(id) {
+                let p = products.find((p) => p.id === id);
+                if (p) {
+                    document.getElementById("editProductId").value = p.id;
+                    document.getElementById("editProductName").value = p.name;
+                    document.getElementById("editProductPrice").value = p.price;
+                    document.getElementById("editProductCost").value = p.cost;
+                    new bootstrap.Modal(document.getElementById("productModal")).show();
+                }
+            }
+            function saveProductEdit() {
+                let id = document.getElementById("editProductId").value;
+                let name = document.getElementById("editProductName").value;
+                let price = parseFloat(document.getElementById("editProductPrice").value);
+                let cost = parseFloat(document.getElementById("editProductCost").value);
+                let index = products.findIndex((p) => p.id === id);
+                if (index !== -1) {
+                    products[index] = { id, name, price, cost };
+                    localStorage.setItem("karmadiProducts", JSON.stringify(products));
+                    renderProducts();
+                    bootstrap.Modal.getInstance(document.getElementById("productModal")).hide();
+                }
+            }
+            function deleteProduct(id) {
+                if (confirm("Delete this product?")) {
+                    products = products.filter((p) => p.id !== id);
+                    localStorage.setItem("karmadiProducts", JSON.stringify(products));
+                    renderProducts();
+                }
+            }
+            function showCustomers() {
+                let html = "";
+                customers.forEach((c) => {
+                    html += `<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.address || "-"}</td><td><button class="btn btn-sm btn-warning" onclick="editCustomer('${c.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')"><i class="fas fa-trash"></i></button> <button class="btn btn-sm btn-info" onclick="viewCustomerBills('${c.id}')">Bills</button></td></tr>`;
+                });
+                document.getElementById("contentArea").innerHTML =
+                    `<h2>Customers</h2><div class="card"><div class="card-header d-flex justify-content-between"><span>Customer List</span><button class="btn btn-sm btn-light" onclick="addCustomer()">+ Add Customer</button></div><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Mobile</th><th>Address</th><th>Actions</th></tr></thead><tbody>${html}</tbody></table></div></div></div>`;
+            }
+            function addCustomer() {
+                let name = prompt("Customer name");
+                if (!name) return;
+                let phone = prompt("Phone number");
+                if (!phone) return;
+                let address = prompt("Address");
+                customers.push({ id: Date.now().toString(), name, phone, address: address || "" });
+                localStorage.setItem("karmadiCustomers", JSON.stringify(customers));
+                showCustomers();
+            }
+            function editCustomer(id) {
+                let c = customers.find((c) => c.id === id);
+                if (c) {
+                    document.getElementById("editCustomerId").value = c.id;
+                    document.getElementById("editCustomerName").value = c.name;
+                    document.getElementById("editCustomerPhone").value = c.phone;
+                    document.getElementById("editCustomerAddress").value = c.address || "";
+                    new bootstrap.Modal(document.getElementById("customerModal")).show();
+                }
+            }
+            function saveCustomerEdit() {
+                let id = document.getElementById("editCustomerId").value;
+                let name = document.getElementById("editCustomerName").value;
+                let phone = document.getElementById("editCustomerPhone").value;
+                let address = document.getElementById("editCustomerAddress").value;
+                let index = customers.findIndex((c) => c.id === id);
+                if (index !== -1) {
+                    customers[index] = { id, name, phone, address };
+                    localStorage.setItem("karmadiCustomers", JSON.stringify(customers));
+                    showCustomers();
+                    bootstrap.Modal.getInstance(document.getElementById("customerModal")).hide();
+                }
+            }
+            function deleteCustomer(id) {
+                if (confirm("Delete this customer?")) {
+                    customers = customers.filter((c) => c.id !== id);
+                    localStorage.setItem("karmadiCustomers", JSON.stringify(customers));
+                    showCustomers();
+                }
+            }
+            function viewCustomerBills(id) {
+                let c = customers.find((x) => x.id == id);
+                let custBills = bills.filter((b) => b.customerPhone === c.phone);
+                let html = `<h4>Bills for ${c.name}</h4><ul class="list-group">`;
+                custBills.forEach((b) => {
+                    html += `<li class="list-group-item">${b.invoiceNumber} - ${b.date} - ₹${b.total}</li>`;
+                });
+                html += `</ul><button class="btn btn-secondary mt-2" onclick="showCustomers()">Back</button>`;
+                document.getElementById("contentArea").innerHTML = html;
+            }
+            function showReports() {
+                document.getElementById("contentArea").innerHTML =
+                    `<h2>Profit & Loss Report</h2><div class="row"><div class="col-md-3"><div class="stats-card total"><h3 id="repRev">₹0</h3><p>Total Revenue</p></div></div><div class="col-md-3"><div class="stats-card today"><h3 id="repCost">₹0</h3><p>Total Cost</p></div></div><div class="col-md-3"><div class="stats-card month"><h3 id="repProfit">₹0</h3><p>Net Profit</p></div></div></div><div class="card"><div class="card-body"><canvas id="profitChart" height="200"></canvas></div></div><table class="table mt-3"><thead><tr><th>Month</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr></thead><tbody id="reportMonthBody"></tbody></table>`;
+                showMonthlyReport();
+            }
+            function showMonthlyReport() {
+                let monthly = {};
+                bills.forEach((b) => {
+                    let d = new Date(b.date);
+                    let key = `${d.getFullYear()}-${d.getMonth() + 1}`;
+                    if (!monthly[key]) monthly[key] = { rev: 0, cost: 0, profit: 0 };
+                    monthly[key].rev += b.total;
+                    monthly[key].cost += b.cost || b.total * 0.7;
+                    monthly[key].profit += b.profit || b.total * 0.3;
+                });
+                let labels = [],
+                    revs = [],
+                    costs = [],
+                    profits = [];
+                let html = "";
+                for (let k in monthly) {
+                    let m = new Date(k).toLocaleString("default", { month: "short", year: "numeric" });
+                    labels.push(m);
+                    revs.push(monthly[k].rev);
+                    costs.push(monthly[k].cost);
+                    profits.push(monthly[k].profit);
+                    html += `<tr><td>${m}</td><td>₹${monthly[k].rev}</td><td>₹${monthly[k].cost}</td><td>₹${monthly[k].profit}</td></tr>`;
+                }
+                document.getElementById("reportMonthBody").innerHTML = html;
+                let totalRev = revs.reduce((a, b) => a + b, 0),
+                    totalCost = costs.reduce((a, b) => a + b, 0),
+                    totalProfit = profits.reduce((a, b) => a + b, 0);
+                document.getElementById("repRev").innerText = `₹${totalRev}`;
+                document.getElementById("repCost").innerText = `₹${totalCost}`;
+                document.getElementById("repProfit").innerText = `₹${totalProfit}`;
+                let ctx = document.getElementById("profitChart").getContext("2d");
+                if (window.chart) window.chart.destroy();
+                window.chart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: "Revenue", data: revs, backgroundColor: "#2c6e49" },
+                            { label: "Profit", data: profits, backgroundColor: "#f4a261" },
+                        ],
+                    },
+                });
+            }
+            function showSettings() {
+                document.getElementById("contentArea").innerHTML =
+                    `<h2>Settings</h2><div class="card"><div class="card-body"><label>Business Name</label><input class="form-control" id="setName" value="${settings.businessName}"><label>Phone</label><input class="form-control" id="setPhone" value="${settings.businessPhone}"><label>Address</label><textarea class="form-control" id="setAddress">${settings.businessAddress}</textarea><label>UPI ID</label><input class="form-control" id="setUpi" value="${settings.upiId}"><label>Payee Name</label><input class="form-control" id="setPayee" value="${settings.payeeName}"><label>Footer Note</label><textarea class="form-control" id="setFooter">${settings.footerNote}</textarea><button class="btn btn-primary mt-3" onclick="updateSettings()">Save</button></div></div>`;
+            }
+            function updateSettings() {
+                settings.businessName = document.getElementById("setName").value;
+                settings.businessPhone = document.getElementById("setPhone").value;
+                settings.businessAddress = document.getElementById("setAddress").value;
+                settings.upiId = document.getElementById("setUpi").value;
+                settings.payeeName = document.getElementById("setPayee").value;
+                settings.footerNote = document.getElementById("setFooter").value;
+                localStorage.setItem("karmadiSettings", JSON.stringify(settings));
+                alert("Settings saved");
+            }
+            function showSignatureManager() {
+                new bootstrap.Modal(document.getElementById("signatureManagerModal")).show();
+                setTimeout(() => {
+                    let canvas = document.getElementById("signatureCanvas");
+                    if (canvas) {
+                        canvas.width = canvas.offsetWidth;
+                        canvas.height = 150;
+                        signaturePad = new SignaturePad(canvas, { backgroundColor: "white" });
+                    }
+                    loadSignaturesList();
+                }, 100);
+            }
+            function loadSignaturesList() {
+                let listDiv = document.getElementById("signaturesList");
+                let html = "";
+                signatures.forEach((s) => {
+                    html += `<div class="border p-2 mb-2"><img src="${s.dataUrl}" style="height:40px"><strong>${s.name}</strong> (${s.designation})<button class="btn btn-sm btn-danger float-end" onclick="deleteSignature('${s.id}')">Delete</button></div>`;
+                });
+                listDiv.innerHTML = html;
+            }
+            function saveSignature() {
+                if (!signaturePad || signaturePad.isEmpty()) {
+                    alert("Draw a signature first");
+                    return;
+                }
+                let name = document.getElementById("signatureName").value || "Signature";
+                let desig = document.getElementById("signatureDesignation").value || "Authorized";
+                let dataUrl = signaturePad.toDataURL();
+                signatures.push({ id: Date.now().toString(), name, designation: desig, dataUrl });
+                localStorage.setItem("karmadiSignatures", JSON.stringify(signatures));
+                loadSignaturesList();
+                signaturePad.clear();
+                alert("Signature saved");
+            }
+            function deleteSignature(id) {
+                signatures = signatures.filter((s) => s.id !== id);
+                localStorage.setItem("karmadiSignatures", JSON.stringify(signatures));
+                loadSignaturesList();
+                loadSignaturesIntoSelect();
+            }
+            function loadSignaturesIntoSelect() {
+                let sel = document.getElementById("billSignature");
+                if (sel) {
+                    sel.innerHTML =
+                        '<option value="">No Signature</option>' +
+                        signatures.map((s) => `<option value="${s.id}">${s.name} (${s.designation})</option>`).join("");
+                }
+            }
+            function loadSignaturesIntoPreviewSelect() {
+                let sel = document.getElementById("previewSignatureSelect");
+                if (sel) {
+                    sel.innerHTML =
+                        '<option value="">No Signature</option>' +
+                        signatures.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+                }
+            }
+            function clearPreviewSignature() {
+                if (previewSignaturePad) previewSignaturePad.clear();
+            }
+            function savePreviewSignature() {
+                if (!previewSignaturePad || previewSignaturePad.isEmpty()) {
+                    alert("Draw a signature first");
+                    return;
+                }
+                let name = document.getElementById("previewSignatureName").value || "Signature";
+                let desig = document.getElementById("previewSignatureDesignation").value || "Authorized";
+                let dataUrl = previewSignaturePad.toDataURL();
+                if (currentBill) {
+                    currentBill.signature = { id: "tmp", name, designation: desig, dataUrl };
+                    document.getElementById("billToPrint").innerHTML = generateBillHTML(currentBill);
+                    alert("Signature added to bill");
+                }
+            }
+            function updatePreviewSignature() {
+                let id = document.getElementById("previewSignatureSelect").value;
+                if (id && currentBill) {
+                    let sig = signatures.find((s) => s.id === id);
+                    if (sig) {
+                        currentBill.signature = sig;
+                        document.getElementById("billToPrint").innerHTML = generateBillHTML(currentBill);
+                    }
+                }
+            }
+            function toggleDarkMode() {
+                isDarkMode = !isDarkMode;
+                if (isDarkMode) document.body.classList.add("dark-mode");
+                else document.body.classList.remove("dark-mode");
+                localStorage.setItem("karmadiDarkMode", isDarkMode);
+            }
+            function changeTheme(t) {
+                let root = document.documentElement;
+                if (t === "green") {
+                    root.style.setProperty("--primary-color", "#2c6e49");
+                    root.style.setProperty("--dark-color", "#1f5437");
+                } else if (t === "orange") {
+                    root.style.setProperty("--primary-color", "#f4a261");
+                    root.style.setProperty("--dark-color", "#e76f51");
+                } else if (t === "yellow") {
+                    root.style.setProperty("--primary-color", "#e9c46a");
+                    root.style.setProperty("--dark-color", "#d4a373");
+                }
+                localStorage.setItem("karmadiTheme", t);
+            }
+            function resetTheme() {
+                changeTheme("green");
+                if (isDarkMode) toggleDarkMode();
+                document.body.classList.remove("dark-mode");
+                isDarkMode = false;
+                localStorage.setItem("karmadiDarkMode", "false");
+            }
+            function toggleThemeOptions() {
+                let opt = document.getElementById("themeOptions");
+                opt.style.display = opt.style.display === "block" ? "none" : "block";
+            }
+            function showCreateBill() {
+                isEditMode = false;
+                document.getElementById("billForm").reset();
+                document.getElementById("servicesContainer").innerHTML = "";
+                addServiceRow();
+                generateInvoiceNumber();
+                document.getElementById("billDate").value = new Date().toISOString().split("T")[0];
+                loadSignaturesIntoSelect();
+                new bootstrap.Modal(document.getElementById("billModal")).show();
+            }
+            function applyDateFilter() {
+                let from = document.getElementById("filterFromDate").value,
+                    to = document.getElementById("filterToDate").value,
+                    type = document.getElementById("filterType").value;
+                let filtered = bills;
+                if (type === "today") filtered = bills.filter((b) => b.date === new Date().toISOString().split("T")[0]);
+                else if (type === "week") {
+                    let d = new Date();
+                    d.setDate(d.getDate() - 7);
+                    filtered = bills.filter((b) => new Date(b.date) >= d);
+                } else if (type === "month") {
+                    let d = new Date();
+                    d.setMonth(d.getMonth() - 1);
+                    filtered = bills.filter((b) => new Date(b.date) >= d);
+                } else if (type === "custom") filtered = bills.filter((b) => b.date >= from && b.date <= to);
+                if (document.getElementById("allBillsBody")) {
+                    let html = "";
+                    filtered.forEach((b) => {
+                        html += `<tr><td>${b.invoiceNumber}</td><td>${b.date}</td><td>${b.customerName}</td><td>₹${b.total}</td><td><button class="btn btn-sm btn-info" onclick="viewBillDetails('${b.id}')">View</button></td></tr>`;
+                    });
+                    document.getElementById("allBillsBody").innerHTML = html;
+                }
+            }
+            function clearDateFilter() {
+                document.getElementById("filterType").value = "all";
+                applyDateFilter();
+            }
+            function exportAllData() {
+                let data = { bills, customers, products, signatures, settings };
+                let str = JSON.stringify(data);
+                let a = document.createElement("a");
+                a.href = "data:application/json," + encodeURIComponent(str);
+                a.download = "karmadi_backup.json";
+                a.click();
+            }
+            window.onload = () => {
+                if (isDarkMode) document.body.classList.add("dark-mode");
+                showDashboard();
+            };
+        </script>
+    </body>
+</html>
